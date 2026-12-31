@@ -49,3 +49,28 @@ def duplicate_count(rows):
         else:
             seen.add(key)
     return duplicates
+
+
+
+def invalid_numeric_counts(header, rows, columns):
+    """Count nonnumeric and nonfinite populated cells in selected columns."""
+    from decimal import Decimal, InvalidOperation
+
+    columns = list(dict.fromkeys(columns))
+    index = {name: position for position, name in enumerate(header)}
+    unknown = [name for name in columns if name not in index]
+    if unknown:
+        raise ValueError("Unknown numeric column: " + ", ".join(unknown))
+
+    counts = dict.fromkeys(columns, 0)
+    for row in rows:
+        for name in columns:
+            value = row[index[name]].strip()
+            if not value:
+                continue
+            try:
+                if not Decimal(value).is_finite():
+                    counts[name] += 1
+            except InvalidOperation:
+                counts[name] += 1
+    return counts
