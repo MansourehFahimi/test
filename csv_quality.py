@@ -35,3 +35,17 @@ def missing_counts(header, rows):
             if not value.strip():
                 counts[name] += 1
     return counts
+
+
+
+def duplicate_count(rows):
+    """Count exact duplicate rows beyond the first occurrence."""
+    seen = set()
+    duplicates = 0
+    for row in rows:
+        key = tuple(row)
+        if key in seen:
+            duplicates += 1
+        else:
+            seen.add(key)
+    return duplicates
