@@ -1,0 +1,26 @@
+"""Small, dependency-free CSV quality checks for practice datasets."""
+
+import csv
+
+
+def read_csv(path):
+    """Return a header and validated data rows from a UTF-8 CSV file."""
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        reader = csv.reader(handle, strict=True)
+        header = next(reader, None)
+        if not header or any(not name.strip() for name in header):
+            raise ValueError("CSV requires a non-empty header with named columns")
+        if len(set(header)) != len(header):
+            raise ValueError("CSV contains duplicate column names")
+
+        rows = []
+        for row in reader:
+            if len(row) != len(header):
+                raise ValueError(f"Row ending on line {reader.line_num} has {len(row)} fields; expected {len(header)}")
+            rows.append(row)
+        return header, rows
+
+
+def summarize(header, rows):
+    """Report the column names and row count for validated rows."""
+    return {"columns": list(header), "row_count": len(rows)}
