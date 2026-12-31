@@ -74,3 +74,32 @@ def invalid_numeric_counts(header, rows, columns):
             except InvalidOperation:
                 counts[name] += 1
     return counts
+
+
+
+def main(argv=None):
+    """Run a JSON quality-report command and return a process exit code."""
+    import argparse
+    import json
+    import sys
+
+    parser = argparse.ArgumentParser(description="Inspect a small CSV dataset")
+    parser.add_argument("path", help="UTF-8 CSV file with a header")
+    parser.add_argument("--numeric", action="append", default=[], metavar="COLUMN",
+                        help="Validate a numeric column; may be repeated")
+    args = parser.parse_args(argv)
+    try:
+        header, rows = read_csv(args.path)
+        report = summarize(header, rows)
+        report["missing_counts"] = missing_counts(header, rows)
+        report["duplicate_rows"] = duplicate_count(rows)
+        report["invalid_numeric_counts"] = invalid_numeric_counts(header, rows, args.numeric)
+    except (OSError, UnicodeError, csv.Error, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
