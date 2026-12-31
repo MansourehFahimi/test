@@ -24,3 +24,14 @@ def read_csv(path):
 def summarize(header, rows):
     """Report the column names and row count for validated rows."""
     return {"columns": list(header), "row_count": len(rows)}
+
+
+
+def missing_counts(header, rows):
+    """Count empty or whitespace-only cells by column; do not treat NA as missing."""
+    counts = dict.fromkeys(header, 0)
+    for row in rows:
+        for name, value in zip(header, row):
+            if not value.strip():
+                counts[name] += 1
+    return counts
